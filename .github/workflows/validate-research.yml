@@ -43,7 +43,8 @@ jobs:
   # traces are uploaded whatever the outcome.
   ui-conformance:
     name: UI conformance
-    runs-on: ubuntu-latest
+    # Pinned: Playwright 1.56.1 cannot install chromium on ubuntu 26.04 (ubuntu-latest).
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v6

@@ -86,12 +86,17 @@
   opacity: 0.8;
 }
 
-@media (min-width: 48rem) {
+/* The hero splits into copy and stats only from 64rem. At 48rem the copy
+   column was about 26rem wide, so whether the two hero actions shared a row
+   depended on the fallback font's metrics (ULI-L10 hero-actions). */
+@media (min-width: 64rem) {
   .hero {
     grid-template-columns: minmax(0, 1.8fr) minmax(min(16rem, 100%), 0.7fr);
     align-items: end;
   }
+}
 
+@media (min-width: 48rem) {
   .feature-grid,
   .relationship-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));

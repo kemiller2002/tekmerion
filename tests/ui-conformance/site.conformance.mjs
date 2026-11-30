@@ -304,6 +304,19 @@ for (const surface of SURFACES) {
   }
 }
 
+// Regression (CI 5a83953): Source Sans 3 is named but not shipped, so the hero
+// renders in the machine's fallback face. A wider fallback must not split the
+// declared hero-actions row at 768px.
+test("home: hero-actions aligns at 768px in a wide fallback face", async ({ page }) => {
+  annotate("uli-group", "home/hero-actions@768");
+  await page.setViewportSize({ width: 768, height: 900 });
+  await page.goto("/");
+  await page.addStyleTag({ content: ".hero-actions, .hero-actions * { font-family: \"DejaVu Sans\", monospace !important; }" });
+  const home = SURFACES.find(surface => surface.id === "home");
+  const group = home.groups.find(candidate => candidate.id === "hero-actions");
+  await expectPeerAlignment(page, { ruleId: group.ruleId, id: group.id, edge: group.edge, peers: group.peers });
+});
+
 // --- ULI-A08: keyboard reachability; reduced motion; forced colors ----------
 
 test("every chrome action is reachable by keyboard", async ({ page }) => {
