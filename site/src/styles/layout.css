@@ -28,8 +28,11 @@
   margin: 0 auto;
 }
 
+/* Single-column tracks may shrink below their content's min-content width,
+   so a long identifier or path wraps instead of widening the page. */
 .hero {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-8);
   padding: clamp(4rem, 9vw, 8rem) 0;
   border-bottom: 1px solid var(--color-border);
@@ -38,6 +41,7 @@
 .feature-grid,
 .relationship-grid {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0;
 }
 
@@ -48,12 +52,14 @@
 
 .card-grid {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0;
   padding-bottom: var(--space-20);
 }
 
 .document-shell {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-8);
   padding-bottom: var(--space-12);
 }
@@ -80,12 +86,17 @@
   opacity: 0.8;
 }
 
-@media (min-width: 48rem) {
+/* The hero splits into copy and stats only from 64rem. At 48rem the copy
+   column was about 26rem wide, so whether the two hero actions shared a row
+   depended on the fallback font's metrics (ULI-L10 hero-actions). */
+@media (min-width: 64rem) {
   .hero {
-    grid-template-columns: minmax(0, 1.8fr) minmax(16rem, 0.7fr);
+    grid-template-columns: minmax(0, 1.8fr) minmax(min(16rem, 100%), 0.7fr);
     align-items: end;
   }
+}
 
+@media (min-width: 48rem) {
   .feature-grid,
   .relationship-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
