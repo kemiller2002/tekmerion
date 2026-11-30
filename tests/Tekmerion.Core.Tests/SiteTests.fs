@@ -21,7 +21,8 @@ module SiteTests =
 
     let options =
         { Title = "Visual Engineering Research"
-          FormaStylesheet = Some "assets/forma/all.css"
+          Stylesheets = [ "assets/forma/all.css" ]
+          Brand = None
           SourceLink = fun l -> l.Commit |> Option.map (fun c -> $"https://github.com/kemiller2002/visual-engineering/blob/{c}/{RepoPath.value l.Path}")
           LegacyUrls = legacy.Force() }
 
@@ -59,7 +60,21 @@ module SiteTests =
     let ``the main stack spaces its children once (Forma 0.3.0+ owl margins zeroed)`` () =
         for KeyValue(path, html) in pages () do
             if not (path.StartsWith "research/") then
-                Assert.Contains("<main id=\"main\" class=\"ef-stack\" style=\"--ef-stack-space: 0\">", html)
+                Assert.Contains("<main id=\"main\" class=\"forma-stack\" style=\"--forma-stack-space: 0\">", html)
+
+    [<Fact>]
+    let ``WI-0016 every preformatted block is a bounded, keyboard-scrollable Forma code region`` () =
+        let blocks =
+            pages ()
+            |> Map.toList
+            |> List.collect (fun (path, text) ->
+                System.Text.RegularExpressions.Regex.Matches(text, "<pre[^>]*>")
+                |> Seq.map (fun m -> path, m.Value)
+                |> List.ofSeq)
+
+        Assert.NotEmpty blocks
+        let bad = blocks |> List.filter (fun (_, tag) -> not (tag.Contains "forma-code" && tag.Contains "tabindex=\"0\""))
+        Assert.True(bad.IsEmpty, sprintf "pre without forma-code/tabindex: %A" bad)
 
     [<Fact>]
     let ``every artifact has exactly one page at its stable address`` () =
@@ -164,3 +179,41 @@ module SiteTests =
         Assert.DoesNotContain("javascript:", html.Text)
         Assert.Contains("&lt;script&gt;", html.Text)
         Assert.Contains("href=\"https://example.org\" rel=\"noopener noreferrer\"", html.Text)
+
+    [<Fact>]
+    let ``TEK-ECH-006 the Echelon theme links after Forma and brands every page`` () =
+        let themed =
+            { options with
+                Stylesheets = [ "assets/forma/all.css"; "assets/theme/echelon.css"; "assets/theme/echelon-fonts.css"; "assets/theme/echelon-app.css" ]
+                Brand = Some "echelon" }
+
+        // Legacy redirect stubs stay bare: they only move the reader on.
+        let laidOut =
+            fst (Site.render (golden.Force()) themed)
+            |> List.filter (fun page -> not (page.Text.Contains "http-equiv=\"refresh\""))
+
+        Assert.NotEmpty laidOut
+
+        for page in laidOut do
+            Assert.Contains("<html lang=\"en\" data-forma-brand=\"echelon\">", page.Text)
+
+            let links =
+                Regex.Matches(page.Text, "<link rel=\"stylesheet\" href=\"([^\"]*)\">")
+                |> Seq.map (fun m -> resolve page.Path m.Groups.[1].Value)
+                |> List.ofSeq
+
+            Assert.Equal<string list>(themed.Stylesheets, links)
+
+    [<Fact>]
+    let ``TEK-ECH-003 a brand and theme change presentation only, never content`` () =
+        let themed =
+            { options with
+                Stylesheets = options.Stylesheets @ [ "assets/theme/echelon.css" ]
+                Brand = Some "echelon" }
+
+        let strip (html: string) =
+            Regex.Replace(Regex.Replace(html, "<link rel=\"stylesheet\"[^>]*>", ""), " data-forma-brand=\"echelon\"", "")
+
+        let plain = fst (Site.render (golden.Force()) options) |> List.map (fun f -> f.Path, strip f.Text)
+        let branded = fst (Site.render (golden.Force()) themed) |> List.map (fun f -> f.Path, strip f.Text)
+        Assert.Equal<(string * string) list>(plain, branded)

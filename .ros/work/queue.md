@@ -26,10 +26,16 @@
 | WI-0013 | Forma gap G13: no page shell / inline gutter primitive; Tekmerion pages touch the viewport edge (docs/architecture/tekmerion-experience.md) | captured | gh-18 | medium |
 | WI-0014 | Forma gap G14: no pre overflow rule; preformatted research diagrams overflow 46px at 320px on RP-COMP-005 | captured | gh-18 | medium |
 | WI-0015 | GH-18 open: Limen interactive layer (F# engine + kernel: copy stable link, in-page relationship filter); boundary currently empty | captured | gh-18 | medium |
-| WI-0016 | GH-18 open: unidentified 11px horizontal overflow at 320px on the project page | captured | gh-18 | medium |
+| WI-0016 | GH-18 open: unidentified 11px horizontal overflow at 320px on the project page | complete | gh-18 | medium |
 | WI-0017 | Upgrade Limen to 0.7.1 to match the echelon-current channel | complete |  | medium |
 | WI-0018 | Upgrade Forma to 0.4.1 to match the echelon-current channel | complete |  | medium |
 | WI-0019 | Move tekmerion to Praxis 3.7.1 (ROS -> Praxis rename) and Ordo 1.4.0 | complete | praxis, ordo, toolchain | medium |
 | WI-0020 | Move tekmerion to Ordo 1.4.1 | complete | ordo, toolchain | medium |
 | WI-0021 | Move tekmerion to Praxis 3.7.2, Ordo 1.4.2, Visual Engineering 1.0.1 and adopt Conditor | complete |  | medium |
 | WI-0022 | Move tekmerion to Ordo 1.5.0 via echelon-current 1.2.0 (conditor upgrade --current) | complete |  | medium |
+| WI-0023 | Upgrade Aegis 1.0.0 -> 2.0.0 (echelon-current 1.40.0) | complete |  | medium |
+| WI-0024 | Pin the Playwright slice job to ubuntu-24.04 (Playwright 1.56.1 has no ubuntu 26.04 support) | complete |  | medium |
+| WI-0025 | Move Aegis 2.0.1 pins to 2.0.2 (WebAssembly detached-capture hang fix) | complete |  | medium |
+| WI-0026 | Upgrade to echelon-current 1.42.0 (Praxis 3.25.0, Ordo 1.20.0, Forma 1.0.1, Limen 0.9.1) | complete |  | medium |
+| WI-0027 | Echelon theme support in tekmerion ingest (--theme/--theme-css/--brand) and adopt echelon-theme 1.1.0 in the slice; minor release 0.2.0 | complete |  | medium |
+| WI-0028 | Upgrade to echelon-current 1.43.0 (Praxis 3.26.0) | complete |  | medium |

@@ -2,7 +2,9 @@ name: Tekmerion slice
 
 # Operational proof of the first vertical slice (GH-19): the real corpus
 # snapshot ingests, publishes deterministically, and navigates in a browser
-# with JavaScript disabled. Verification only; nothing is deployed.
+# with JavaScript disabled. Pages are styled with Forma and the Echelon theme
+# (TEK-ECH-006), both pinned in package.json. Verification only; nothing is
+# deployed.
 
 on:
   pull_request:
@@ -15,7 +17,8 @@ permissions:
 
 jobs:
   slice:
-    runs-on: ubuntu-latest
+    # Pinned: Playwright 1.56.1 cannot install chromium on ubuntu 26.04 (ubuntu-latest).
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -35,7 +38,10 @@ jobs:
             dotnet src/Tekmerion.Cli/bin/Release/net8.0/tekmerion.dll ingest \
               --config tests/fixtures/visual-engineering/tekmerion.config.json \
               --out .tmp/site-$n \
-              --forma node_modules/@echelon-foundry/design-system/dist/all.css --json
+              --forma node_modules/@echelon-foundry/design-system/dist/all.css \
+              --theme node_modules/@echelon-foundry/echelon-theme/dist \
+              --theme-css echelon.css --theme-css echelon-fonts.css --theme-css echelon-app.css \
+              --brand echelon --json
           done
 
       - name: Builds are byte-identical (TEK-ARC-004)
@@ -48,6 +54,7 @@ jobs:
           (cd .tmp/site-1 && python3 -m http.server 8765 >/dev/null 2>&1 &)
           sleep 1
           TEKMERION_SITE=http://localhost:8765/ node tests/e2e/slice-navigation.mjs
+          TEKMERION_SITE=http://localhost:8765/ TEKMERION_SITE_DIR=.tmp/site-1 node tests/e2e/reflow-320.mjs
 
       - name: Baseline measurement (recorded, not gated)
         run: node scripts/tekmerion-baseline.mjs 3
