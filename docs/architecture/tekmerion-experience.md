@@ -125,9 +125,11 @@ Principles applied:
    and kernel for copy-link (TEK-EXP-012) and in-page filtering is the next
    increment.
 2. **Forma gaps (recorded, not forked locally):** no page shell or inline
-   gutter primitive, so content touches the viewport edge; no `pre` overflow
-   rule, which causes the 46px overflow at 320px. Both are recorded as local
-   backlog items against Forma.
-3. The source of the 11px overflow on the project page is unidentified.
+   gutter primitive, so content touches the viewport edge; Recorded as a
+   local backlog item against Forma. (The `pre` overflow is closed locally: code
+   blocks use Forma's `forma-code` pattern, WI-0016.)
+3. Resolved (WI-0016): at 320px no published page scrolls horizontally. The
+   46px overflow was unbounded `pre` blocks; the 11px project-page figure no
+   longer reproduces. `tests/e2e/reflow-320.mjs` gates every page.
 4. Screen-reader, forced-colours and 200% zoom checks have not been run.
    WCAG 2.2 AA is **not claimed** (TEK-ACC-001).

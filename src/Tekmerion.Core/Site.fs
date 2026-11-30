@@ -123,9 +123,21 @@ module Site =
                         child.Remove()
                         replacement.InsertBefore(child)
 
+        // Preformatted research diagrams and source excerpts use Forma's
+        // code-sample pattern: a bounded, keyboard-scrollable region, so a
+        // line wider than the viewport scrolls inside its block instead of
+        // widening the page (WCAG 1.4.10 reflow; WI-0016).
+        for block in document.Descendants<CodeBlock>() |> Seq.toList do
+            let attributes = block.GetAttributes()
+            attributes.AddClass("forma-code")
+            attributes.AddPropertyIfNotExist("tabindex", "0")
+            attributes.AddPropertyIfNotExist("role", "region")
+            attributes.AddPropertyIfNotExist("aria-label", "Preformatted text")
+
         use writer = new StringWriter()
         let renderer = HtmlRenderer(writer)
         pipeline.Setup(renderer)
+        renderer.ObjectRenderers.FindExact<CodeBlockRenderer>().OutputAttributesOnPre <- true
         renderer.Render(document) |> ignore
         writer.Flush()
         writer.ToString()
