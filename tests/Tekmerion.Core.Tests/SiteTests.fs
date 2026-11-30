@@ -63,6 +63,20 @@ module SiteTests =
                 Assert.Contains("<main id=\"main\" class=\"forma-stack\" style=\"--forma-stack-space: 0\">", html)
 
     [<Fact>]
+    let ``WI-0016 every preformatted block is a bounded, keyboard-scrollable Forma code region`` () =
+        let blocks =
+            pages ()
+            |> Map.toList
+            |> List.collect (fun (path, text) ->
+                System.Text.RegularExpressions.Regex.Matches(text, "<pre[^>]*>")
+                |> Seq.map (fun m -> path, m.Value)
+                |> List.ofSeq)
+
+        Assert.NotEmpty blocks
+        let bad = blocks |> List.filter (fun (_, tag) -> not (tag.Contains "forma-code" && tag.Contains "tabindex=\"0\""))
+        Assert.True(bad.IsEmpty, sprintf "pre without forma-code/tabindex: %A" bad)
+
+    [<Fact>]
     let ``every artifact has exactly one page at its stable address`` () =
         for ingested in golden.Force().Artifacts do
             Assert.True((pages ()).ContainsKey(Site.pageOf ingested.Reading.Artifact.Key))

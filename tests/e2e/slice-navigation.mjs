@@ -80,7 +80,7 @@ try {
     const narrow = await browser.newPage({ viewport: { width: 320, height: 800 } });
     await narrow.goto(base + path);
     const overflow = await narrow.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    results.push({ name: `320px horizontal overflow ${path}`, ok: overflow === 0, detail: `${overflow}px (measured, recorded; not gated)` });
+    check(`320px horizontal overflow ${path}`, overflow === 0, `${overflow}px`);
   }
 } finally {
   await browser.close();

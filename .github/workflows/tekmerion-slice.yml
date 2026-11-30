@@ -54,6 +54,7 @@ jobs:
           (cd .tmp/site-1 && python3 -m http.server 8765 >/dev/null 2>&1 &)
           sleep 1
           TEKMERION_SITE=http://localhost:8765/ node tests/e2e/slice-navigation.mjs
+          TEKMERION_SITE=http://localhost:8765/ TEKMERION_SITE_DIR=.tmp/site-1 node tests/e2e/reflow-320.mjs
 
       - name: Baseline measurement (recorded, not gated)
         run: node scripts/tekmerion-baseline.mjs 3
